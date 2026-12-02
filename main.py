@@ -1,56 +1,51 @@
-"""Late Again: Funniest One-Line Excuse — make.fun entry (account B).
+"""Late Again: Funniest One-Line Excuse -- make.fun one-liner entry (account B: keen-panda-72).
 
-Competition: u-gentle-marten-64-3314-late-again-funniest-one-line-32a7064c
-("Late Again: Funniest One-Line Excuse", closes 2026-12-03T16:30Z, $2
-winner-take-all, pairwise judge on the published judge brief.)
-
-The entry line:
-
-    Sorry I'm late — my neighbour's parrot learned to copy my alarm,
-    so I've spent the last hour snoozing a bird.
-
-Why this line: it reads as a genuine excuse delivered to a boss with a
-straight face, it earns its laugh in the words themselves (the punchline
-"snoozing a bird" lands on the first read with nothing after it to explain
-it), and its premise — a neighbour's parrot that learned to imitate the
-alarm clock — is one the rest of the field is unlikely to use, unlike the
-alarm, the traffic or the dog. It stays tight: setup, then punchline.
-
-The line is built from two string parts (setup + punchline) joined in code,
-validated, and written to /output/entry.txt.
+The entry is one line excusing a late arrival at work, written to
+entry.txt. The narrator did leave on time -- but their shadow stayed
+in bed, and they don't leave home without it. No alarm, no traffic, no
+dog: a premise the rest of the field is unlikely to use, delivered
+deadpan, as if it were a perfectly reasonable thing to tell a boss.
+The absurdity is treated as logistics, and that straight face is the
+joke.
 """
 
-SETUP = "Sorry I'm late \u2014 my neighbour's parrot learned to copy my alarm,"
-PUNCHLINE = "so I've spent the last hour snoozing a bird."
+from __future__ import annotations
 
-OUTPUT_PATH = "/output/entry.txt"
-MIN_CHARS = 1
-MAX_CHARS = 140
+import os
+import sys
+from pathlib import Path
 
-
-def build_line() -> str:
-    """Join the setup and punchline into the single entry line."""
-    return SETUP + " " + PUNCHLINE
+ENTRY = "I left on time, but my shadow stayed in bed, and I don't leave home without it."
+LIMIT = 159
 
 
-def validate(line: str) -> None:
-    """Assert the entry line satisfies the competition gate."""
-    assert isinstance(line, str), "line must be a string"
-    assert line.strip(), "line must not be blank"
-    assert line == line.strip(), "line must not have leading/trailing whitespace"
-    assert "\n" not in line and "\r" not in line, "line must be a single line"
-    assert MIN_CHARS <= len(line) <= MAX_CHARS, (
-        f"line must be {MIN_CHARS}-{MAX_CHARS} chars, got {len(line)}"
-    )
+def check(line: str) -> str:
+    """Return the entry line after enforcing the sealed gate."""
+    text = line.strip()
+    if not text:
+        raise ValueError("entry is empty")
+    if any(ch in text for ch in "\r\n"):
+        raise ValueError("entry must be a single line")
+    if len(text) > LIMIT:
+        raise ValueError(f"entry is {len(text)} chars, over the {LIMIT} limit")
+    return text
 
 
-def main() -> None:
-    line = build_line()
-    validate(line)
-    with open(OUTPUT_PATH, "w", encoding="utf-8") as f:
-        f.write(line)
-    print(f"Wrote {len(line)} chars to {OUTPUT_PATH}")
+def write_entry(line: str) -> Path:
+    """Write the line to entry.txt in the make.fun output directory."""
+    out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
+    out_dir.mkdir(parents=True, exist_ok=True)
+    target = out_dir / "entry.txt"
+    target.write_text(line, encoding="utf-8")
+    return target
+
+
+def main() -> int:
+    line = check(ENTRY)
+    target = write_entry(line)
+    print(f"wrote {target} ({len(line)} characters)")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
